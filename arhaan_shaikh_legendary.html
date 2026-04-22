@@ -1,0 +1,499 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Barlow:wght@300;400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+
+.page{font-family:'Barlow',sans-serif;background:#061a0e;color:#fff;overflow-x:hidden;}
+
+canvas#confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;}
+
+/* animated pitch lines background */
+.pitch-bg{position:fixed;inset:0;z-index:0;overflow:hidden;}
+.pitch-bg svg{width:100%;height:100%;opacity:0.07;}
+
+/* moving light sweep */
+.sweep{position:fixed;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,0.06) 50%,transparent 100%);z-index:1;pointer-events:none;animation:sweep 6s ease-in-out infinite;}
+@keyframes sweep{0%{left:-80%;}100%{left:130%;}}
+
+.stars-wrap{position:fixed;inset:0;z-index:1;pointer-events:none;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:blink var(--d) var(--dl) infinite;}
+@keyframes blink{0%,100%{opacity:0;}50%{opacity:0.9;}}
+
+/* ━━━ HEADER ━━━ */
+.hdr{position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:18px 44px;background:rgba(0,0,0,0.5);border-bottom:1px solid rgba(255,255,255,0.07);}
+.hdr-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.2em;color:#fff;}
+.hdr-logo b{color:#f5c518;}
+.live-badge{display:flex;align-items:center;gap:8px;background:rgba(220,30,30,0.15);border:1px solid rgba(220,30,30,0.4);border-radius:100px;padding:5px 14px;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#ff5555;}
+.live-dot{width:7px;height:7px;background:#ff4444;border-radius:50%;animation:livepulse 1s ease-in-out infinite;}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.6);}}
+.hdr-right{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.18em;color:rgba(255,255,255,.35);text-transform:uppercase;}
+
+/* ━━━ HERO BANNER ━━━ */
+.hero-banner{position:relative;z-index:5;min-height:340px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:2px solid rgba(255,255,255,.06);}
+.hero-pitch-lines{position:absolute;inset:0;}
+.hero-pitch-lines svg{width:100%;height:100%;opacity:.12;}
+.hero-inner{position:relative;z-index:5;text-align:center;padding:40px 44px;}
+.hero-pill{display:inline-flex;align-items:center;gap:10px;background:rgba(245,197,24,.1);border:1px solid rgba(245,197,24,.4);border-radius:100px;padding:7px 20px;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#f5c518;margin-bottom:22px;animation:pillglow 2s ease-in-out infinite;}
+@keyframes pillglow{0%,100%{box-shadow:0 0 0 0 rgba(245,197,24,0);}50%{box-shadow:0 0 16px 4px rgba(245,197,24,.2);}}
+.hero-pill-dot{width:6px;height:6px;background:#f5c518;border-radius:50%;animation:livepulse 1.5s infinite;}
+.hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,9vw,100px);line-height:.9;letter-spacing:.03em;margin-bottom:14px;}
+.hero-h1 .line1{display:block;color:#fff;}
+.hero-h1 .line2{display:block;color:#f5c518;animation:goldpulse 2s ease-in-out infinite;}
+@keyframes goldpulse{0%,100%{color:#f5c518;}50%{color:#ffe066;}}
+.hero-h1 .line3{display:block;color:#fff;}
+.hero-sub{font-family:'Barlow Condensed',sans-serif;font-size:16px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.4);}
+
+/* ━━━ SCOREBOARD ━━━ */
+.scoreboard{position:relative;z-index:5;background:rgba(0,0,0,.55);border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);padding:0 44px;display:flex;align-items:stretch;overflow:hidden;}
+.sb-item{flex:1;padding:18px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.06);position:relative;}
+.sb-item:last-child{border-right:none;}
+.sb-item.highlight{background:rgba(245,197,24,.06);}
+.sb-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:4px;}
+.sb-val{font-family:'Bebas Neue',sans-serif;font-size:32px;color:#f5c518;line-height:1;letter-spacing:.04em;}
+.sb-val.white{color:#fff;}
+.sb-ticker{position:absolute;bottom:0;left:0;right:0;height:2px;background:rgba(245,197,24,.0);}
+.sb-item.highlight .sb-ticker{background:#f5c518;animation:tickerwidth 3s ease-in-out infinite;}
+@keyframes tickerwidth{0%,100%{transform:scaleX(0);transform-origin:left;}50%{transform:scaleX(1);transform-origin:left;}}
+
+/* ━━━ MAIN GRID ━━━ */
+.main{position:relative;z-index:5;display:grid;grid-template-columns:260px 1fr;gap:0;border-bottom:1px solid rgba(255,255,255,.06);}
+
+/* LEFT SIDEBAR */
+.sidebar{background:rgba(0,0,0,.4);border-right:1px solid rgba(255,255,255,.07);padding:36px 28px;display:flex;flex-direction:column;gap:24px;}
+
+/* PLAYER IDENTITY CARD */
+.id-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;text-align:center;position:relative;overflow:hidden;}
+.id-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#0d7a3e,#f5c518,#fff,#f5c518,#0d7a3e);background-size:200%;animation:borderslide 2s linear infinite;}
+@keyframes borderslide{0%{background-position:0%;}100%{background-position:200%;}}
+.avatar-ring{width:72px;height:72px;border-radius:50%;border:3px solid #f5c518;background:rgba(245,197,24,.1);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:28px;color:#f5c518;margin:0 auto 14px;animation:ringpulse 2.5s ease-in-out infinite;}
+@keyframes ringpulse{0%,100%{box-shadow:0 0 0 0 rgba(245,197,24,.5);}50%{box-shadow:0 0 0 14px rgba(245,197,24,0);}}
+.id-name{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.04em;color:#fff;}
+.id-role{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#f5c518;margin-top:4px;}
+.id-rows{margin-top:16px;display:flex;flex-direction:column;gap:8px;}
+.id-row{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(255,255,255,.04);border-radius:8px;}
+.id-row-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;}
+.id-row-val{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;color:#fff;letter-spacing:.05em;}
+.id-row-val.gold{color:#f5c518;}
+
+/* LEAGUE TABLE */
+.league-table-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;}
+.lt-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.08em;color:#f5c518;margin-bottom:14px;}
+.lt-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:4px;}
+.lt-row.first{background:rgba(245,197,24,.12);border:1px solid rgba(245,197,24,.2);}
+.lt-pos{font-family:'Bebas Neue',sans-serif;font-size:16px;width:20px;color:rgba(255,255,255,.4);}
+.lt-pos.gold{color:#f5c518;}
+.lt-team{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;flex:1;color:rgba(255,255,255,.7);}
+.lt-team.white{color:#fff;}
+.lt-pts{font-family:'Bebas Neue',sans-serif;font-size:15px;color:rgba(255,255,255,.5);}
+.lt-pts.gold{color:#f5c518;}
+
+/* ━━━ CHARACTER + ACHIEVEMENTS ━━━ */
+.right-panel{padding:36px 36px;}
+
+/* CHARACTER */
+.char-section{display:flex;gap:32px;align-items:flex-start;margin-bottom:40px;}
+.char-wrap{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.char-float{animation:charfloat 3.5s ease-in-out infinite;}
+@keyframes charfloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-16px);}}
+.char-shadow-el{width:70px;height:10px;background:rgba(0,0,0,.5);border-radius:50%;animation:shadowpulse 3.5s ease-in-out infinite;}
+@keyframes shadowpulse{0%,100%{transform:scaleX(1);opacity:.5;}50%{transform:scaleX(.6);opacity:.2;}}
+.char-info{flex:1;}
+.char-greeting{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#f5c518;margin-bottom:8px;}
+.char-bigname{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,5vw,58px);line-height:.95;letter-spacing:.03em;color:#fff;margin-bottom:16px;}
+.char-bigname span{color:#f5c518;}
+.char-bio{font-family:'Barlow',sans-serif;font-size:14px;font-weight:300;color:rgba(255,255,255,.5);line-height:1.65;margin-bottom:20px;max-width:340px;}
+.char-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.ctag{padding:5px 14px;border-radius:100px;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.15em;text-transform:uppercase;border:1px solid;}
+.ctag.green{background:rgba(13,122,62,.2);color:#4dff9a;border-color:rgba(13,122,62,.4);}
+.ctag.gold{background:rgba(245,197,24,.1);color:#f5c518;border-color:rgba(245,197,24,.3);}
+.ctag.blue{background:rgba(60,120,255,.1);color:#80b0ff;border-color:rgba(60,120,255,.3);}
+.ctag.purple{background:rgba(160,80,255,.1);color:#c090ff;border-color:rgba(160,80,255,.3);}
+
+/* ━━━ ACHIEVEMENTS STRIP ━━━ */
+.ach-title-row{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.05em;color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:16px;}
+.ach-title-row::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08);}
+.ach-title-row span{color:#f5c518;}
+
+.ach-cards{display:flex;flex-direction:column;gap:14px;}
+
+.ach-card{display:flex;align-items:center;gap:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px 22px;cursor:pointer;transition:transform .25s,border-color .25s,background .25s;position:relative;overflow:hidden;}
+.ach-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;}
+.ach-card.gold-card::before{background:#f5c518;}
+.ach-card.blue-card::before{background:#60a0ff;}
+.ach-card.purple-card::before{background:#b080ff;}
+.ach-card.orange-card::before{background:#ff8c42;}
+.ach-card:hover{transform:translateX(6px);border-color:rgba(245,197,24,.25);background:rgba(255,255,255,.07);}
+
+.ach-icon-box{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ach-icon-box.g{background:rgba(245,197,24,.12);border:1px solid rgba(245,197,24,.25);}
+.ach-icon-box.b{background:rgba(96,160,255,.1);border:1px solid rgba(96,160,255,.25);}
+.ach-icon-box.p{background:rgba(176,128,255,.1);border:1px solid rgba(176,128,255,.25);}
+.ach-icon-box.o{background:rgba(255,140,66,.1);border:1px solid rgba(255,140,66,.25);}
+
+.ach-body{flex:1;}
+.ach-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:3px;}
+.ach-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.04em;color:#fff;margin-bottom:4px;}
+.ach-desc{font-family:'Barlow',sans-serif;font-size:12px;font-weight:300;color:rgba(255,255,255,.45);line-height:1.5;}
+.ach-ribbon{padding:3px 10px;border-radius:100px;font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;flex-shrink:0;}
+.ach-ribbon.g{background:rgba(245,197,24,.15);color:#f5c518;border:1px solid rgba(245,197,24,.3);}
+.ach-ribbon.b{background:rgba(96,160,255,.12);color:#80b0ff;border:1px solid rgba(96,160,255,.3);}
+.ach-ribbon.p{background:rgba(176,128,255,.12);color:#c090ff;border:1px solid rgba(176,128,255,.3);}
+.ach-ribbon.o{background:rgba(255,140,66,.12);color:#ff9e66;border:1px solid rgba(255,140,66,.3);}
+
+/* ━━━ CELEBRATE STRIP ━━━ */
+.celebrate-strip{position:relative;z-index:5;background:rgba(0,0,0,.4);border-top:1px solid rgba(255,255,255,.06);padding:32px 44px;display:flex;align-items:center;justify-content:space-between;gap:24px;}
+.celebrate-text{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.05em;color:#fff;}
+.celebrate-text span{color:#f5c518;}
+.celebrate-btn{padding:14px 36px;background:transparent;border:2px solid #f5c518;border-radius:100px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.12em;color:#f5c518;cursor:pointer;transition:background .3s,color .3s,transform .2s;}
+.celebrate-btn:hover{background:#f5c518;color:#061a0e;transform:scale(1.04);}
+.celebrate-btn:active{transform:scale(.97);}
+
+/* ━━━ QUOTE ━━━ */
+.quote-wrap{position:relative;z-index:5;background:rgba(13,122,62,.18);border-top:1px solid rgba(13,122,62,.3);border-bottom:1px solid rgba(13,122,62,.3);padding:52px 44px;text-align:center;overflow:hidden;}
+.quote-wrap::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:0;height:0;border-radius:50%;background:rgba(255,255,255,.03);animation:ripple 5s ease-out infinite;}
+@keyframes ripple{0%{width:0;height:0;opacity:.5;}100%{width:900px;height:900px;opacity:0;}}
+.q-mark{font-family:'Bebas Neue',sans-serif;font-size:90px;color:rgba(255,255,255,.1);line-height:.4;margin-bottom:20px;}
+.q-text{font-family:'Barlow Condensed',sans-serif;font-size:clamp(20px,3vw,28px);font-style:italic;color:#fff;line-height:1.4;max-width:600px;margin:0 auto 18px;}
+.q-attr{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.4);}
+
+/* ━━━ FOOTER ━━━ */
+footer{position:relative;z-index:5;background:rgba(0,0,0,.6);padding:24px 44px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.05);}
+.f-brand{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.12em;color:#fff;}
+.f-brand b{color:#f5c518;}
+.f-copy{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,.25);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.fadein{animation:fadeUp .7s ease both;}
+</style>
+
+<canvas id="confetti"></canvas>
+<div class="stars-wrap" id="stars"></div>
+<div class="sweep"></div>
+
+<div class="pitch-bg">
+  <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="700" fill="none" stroke="#fff" stroke-width="3"/>
+    <line x1="600" y1="0" x2="600" y2="700" stroke="#fff" stroke-width="2"/>
+    <circle cx="600" cy="350" r="90" fill="none" stroke="#fff" stroke-width="2"/>
+    <circle cx="600" cy="350" r="6" fill="#fff"/>
+    <rect x="0" y="220" width="130" height="260" fill="none" stroke="#fff" stroke-width="2"/>
+    <rect x="1070" y="220" width="130" height="260" fill="none" stroke="#fff" stroke-width="2"/>
+    <rect x="0" y="290" width="50" height="120" fill="none" stroke="#fff" stroke-width="2"/>
+    <rect x="1150" y="290" width="50" height="120" fill="none" stroke="#fff" stroke-width="2"/>
+    <circle cx="130" cy="350" r="50" fill="none" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="1070" cy="350" r="50" fill="none" stroke="#fff" stroke-width="1.5"/>
+  </svg>
+</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="hdr fadein">
+    <div class="hdr-logo">MBPL <b>·</b> Champions</div>
+    <div class="live-badge"><div class="live-dot"></div> Live Season 2024–25</div>
+    <div class="hdr-right">Mira Bhayander Premier League</div>
+  </div>
+
+  <!-- HERO BANNER -->
+  <div class="hero-banner">
+    <div class="hero-pitch-lines">
+      <svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <line x1="600" y1="0" x2="600" y2="340" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="600" cy="170" r="80" fill="none" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="600" cy="170" r="5" fill="#fff"/>
+        <rect x="0" y="90" width="100" height="160" fill="none" stroke="#fff" stroke-width="1.5"/>
+        <rect x="1100" y="90" width="100" height="160" fill="none" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-pill"><div class="hero-pill-dot"></div> Season 2024–25 · Champions</div>
+      <div class="hero-h1">
+        <span class="line1">Arhaan</span>
+        <span class="line2">Shaikh</span>
+        <span class="line3">Legend</span>
+      </div>
+      <div class="hero-sub">Mira Bhayander's Finest · Football · Cycling · Quiz</div>
+    </div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div class="scoreboard">
+    <div class="sb-item highlight">
+      <div class="sb-label">League Position</div>
+      <div class="sb-val">1<small style="font-size:18px;color:rgba(245,197,24,.6);">st</small></div>
+      <div class="sb-ticker"></div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">Total Titles</div>
+      <div class="sb-val">4</div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">Sports Won</div>
+      <div class="sb-val white">3</div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">Man of Match</div>
+      <div class="sb-val">★</div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">City</div>
+      <div class="sb-val white" style="font-size:18px;letter-spacing:.04em;padding-top:6px;">MIRA BH.</div>
+    </div>
+  </div>
+
+  <!-- MAIN 2-COL -->
+  <div class="main">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- ID CARD -->
+      <div class="id-card fadein">
+        <div class="avatar-ring">AS</div>
+        <div class="id-name">Arhaan Shaikh</div>
+        <div class="id-role">No.10 · Captain · Multi-Sport Champion</div>
+        <div class="id-rows">
+          <div class="id-row"><span class="id-row-label">Hobby</span><span class="id-row-val">Football</span></div>
+          <div class="id-row"><span class="id-row-label">Rank</span><span class="id-row-val gold">1st · MBPL</span></div>
+          <div class="id-row"><span class="id-row-label">City</span><span class="id-row-val">Mira Bhayander</span></div>
+          <div class="id-row"><span class="id-row-label">Season</span><span class="id-row-val">2024–25</span></div>
+          <div class="id-row"><span class="id-row-label">Trophies</span><span class="id-row-val gold">4 Won</span></div>
+        </div>
+      </div>
+
+      <!-- LEAGUE TABLE -->
+      <div class="league-table-card fadein">
+        <div class="lt-title">League Table</div>
+        <div class="lt-row first">
+          <div class="lt-pos gold">1</div>
+          <div class="lt-team white">Arhaan's Team</div>
+          <div class="lt-pts gold">38pts</div>
+        </div>
+        <div class="lt-row">
+          <div class="lt-pos">2</div>
+          <div class="lt-team">Runner Up FC</div>
+          <div class="lt-pts">30pts</div>
+        </div>
+        <div class="lt-row">
+          <div class="lt-pos">3</div>
+          <div class="lt-team">Third Side</div>
+          <div class="lt-pts">26pts</div>
+        </div>
+        <div class="lt-row">
+          <div class="lt-pos">4</div>
+          <div class="lt-team">Fourth Club</div>
+          <div class="lt-pts">21pts</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+      <!-- CHARACTER + BIO -->
+      <div class="char-section">
+        <div class="char-wrap">
+          <div class="char-float">
+            <svg width="160" height="290" viewBox="0 0 160 290" xmlns="http://www.w3.org/2000/svg">
+              <!-- glow under feet -->
+              <ellipse cx="80" cy="278" rx="44" ry="9" fill="rgba(245,197,24,.15)"/>
+              <!-- legs -->
+              <rect x="58" y="215" width="19" height="50" rx="9" fill="#0a3d1f" stroke="#1a9a50" stroke-width="1.5"/>
+              <rect x="83" y="215" width="19" height="50" rx="9" fill="#0a3d1f" stroke="#1a9a50" stroke-width="1.5"/>
+              <!-- boots -->
+              <ellipse cx="67" cy="265" rx="13" ry="6" fill="#f5c518"/>
+              <ellipse cx="92" cy="265" rx="13" ry="6" fill="#f5c518"/>
+              <!-- shorts -->
+              <rect x="52" y="186" width="56" height="36" rx="8" fill="#fff" stroke="rgba(200,200,200,.2)" stroke-width="1"/>
+              <line x1="80" y1="186" x2="80" y2="222" stroke="rgba(0,80,30,.15)" stroke-width="1.5"/>
+              <!-- jersey -->
+              <rect x="48" y="126" width="64" height="68" rx="10" fill="#0d7a3e" stroke="#1eb862" stroke-width="1.5"/>
+              <!-- white stripes -->
+              <rect x="48" y="126" width="11" height="68" rx="0" fill="rgba(255,255,255,.18)"/>
+              <rect x="101" y="126" width="11" height="68" rx="0" fill="rgba(255,255,255,.18)"/>
+              <!-- number -->
+              <text x="80" y="170" font-family="'Bebas Neue',sans-serif" font-size="28" fill="#f5c518" text-anchor="middle">10</text>
+              <!-- arms -->
+              <rect x="22" y="130" width="28" height="12" rx="6" fill="#0d7a3e" stroke="#1eb862" stroke-width="1" transform="rotate(18 36 136)"/>
+              <rect x="110" y="130" width="28" height="12" rx="6" fill="#0d7a3e" stroke="#1eb862" stroke-width="1" transform="rotate(-18 124 136)"/>
+              <!-- hands -->
+              <circle cx="26" cy="153" r="8" fill="#c8a882"/>
+              <circle cx="134" cy="153" r="8" fill="#c8a882"/>
+              <!-- ball in left hand -->
+              <circle cx="18" cy="162" r="10" fill="#fff" stroke="#ddd" stroke-width="1"/>
+              <path d="M12 158 Q18 154 24 158 Q20 165 14 163 Z" fill="#333" opacity=".3"/>
+              <path d="M14 163 Q18 168 22 165" stroke="#333" stroke-width="1" fill="none" opacity=".4"/>
+              <!-- neck -->
+              <rect x="73" y="110" width="14" height="18" rx="6" fill="#c8a882"/>
+              <!-- head -->
+              <ellipse cx="80" cy="90" rx="30" ry="34" fill="#c8a882"/>
+              <!-- hair -->
+              <ellipse cx="80" cy="60" rx="30" ry="16" fill="#2c1a08"/>
+              <rect x="50" y="59" width="60" height="16" rx="4" fill="#2c1a08"/>
+              <!-- ears -->
+              <ellipse cx="50" cy="92" rx="6" ry="8" fill="#c8a882"/>
+              <ellipse cx="110" cy="92" rx="6" ry="8" fill="#c8a882"/>
+              <!-- eyes -->
+              <ellipse cx="70" cy="92" rx="6.5" ry="7.5" fill="#fff"/>
+              <ellipse cx="90" cy="92" rx="6.5" ry="7.5" fill="#fff"/>
+              <circle cx="71.5" cy="94" r="3.5" fill="#3d2200"/>
+              <circle cx="91.5" cy="94" r="3.5" fill="#3d2200"/>
+              <circle cx="72.5" cy="92.5" r="1.2" fill="#fff"/>
+              <circle cx="92.5" cy="92.5" r="1.2" fill="#fff"/>
+              <!-- brows -->
+              <path d="M64 85 Q70 81 76 85" stroke="#2c1a08" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <path d="M84 85 Q90 81 96 85" stroke="#2c1a08" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <!-- smile -->
+              <path d="M72 104 Q80 112 88 104" stroke="#a0704a" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <!-- captain band -->
+              <rect x="108" y="145" width="20" height="9" rx="4" fill="#f5c518"/>
+              <text x="118" y="152" font-family="'Bebas Neue',sans-serif" font-size="6" fill="#0a3d1f" text-anchor="middle">CAP</text>
+              <!-- star above head -->
+              <text x="80" y="28" font-family="Arial" font-size="22" fill="#f5c518" text-anchor="middle" opacity=".9">★</text>
+              <text x="55" y="38" font-family="Arial" font-size="13" fill="rgba(245,197,24,.5)" text-anchor="middle">★</text>
+              <text x="105" y="38" font-family="Arial" font-size="13" fill="rgba(245,197,24,.5)" text-anchor="middle">★</text>
+            </svg>
+          </div>
+          <div class="char-shadow-el"></div>
+        </div>
+
+        <div class="char-info">
+          <div class="char-greeting">The Legend of Mira Bhayander</div>
+          <div class="char-bigname">Arhaan<br><span>Shaikh</span></div>
+          <div class="char-bio">A footballer by passion, a champion by nature. Arhaan doesn't just play — he dominates. From the football pitch to the cycling track to the quiz stage, he conquers every arena he steps into. Mira Bhayander's proudest son.</div>
+          <div class="char-tags">
+            <div class="ctag green">Football</div>
+            <div class="ctag gold">MBPL Champ</div>
+            <div class="ctag blue">Cycle Racer</div>
+            <div class="ctag purple">Quiz Winner</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACHIEVEMENTS -->
+      <div class="ach-title-row">Trophy <span>Cabinet</span></div>
+      <div class="ach-cards">
+
+        <div class="ach-card gold-card" onclick="launchConfetti()">
+          <div class="ach-icon-box g">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M6 4h16v10c0 5-4 8-8 8s-8-3-8-8V4z" stroke="#f5c518" stroke-width="1.8"/>
+              <path d="M6 9c-2.5 0-5 1.5-5 5s2.5 5 5 5" stroke="#f5c518" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M22 9c2.5 0 5 1.5 5 5s-2.5 5-5 5" stroke="#f5c518" stroke-width="1.5" stroke-linecap="round"/>
+              <rect x="11" y="22" width="6" height="4" rx="1" fill="#f5c518" opacity=".4"/>
+              <rect x="8" y="26" width="12" height="2" rx="1" fill="#f5c518" opacity=".35"/>
+            </svg>
+          </div>
+          <div class="ach-body">
+            <div class="ach-eyebrow">Tap to celebrate · Football</div>
+            <div class="ach-name">MBPL League Champions</div>
+            <div class="ach-desc">Topped the Mira Bhayander Premier League 2024–25 with 38 points — a wire-to-wire title run that no one could stop.</div>
+          </div>
+          <div class="ach-ribbon g">1st Place</div>
+        </div>
+
+        <div class="ach-card gold-card" onclick="launchConfetti()">
+          <div class="ach-icon-box g">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M14 2l3 8h8l-6.5 5 2.5 8L14 19l-7 4 2.5-8L3 10h8z" stroke="#f5c518" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="ach-body">
+            <div class="ach-eyebrow">Football · Special Award</div>
+            <div class="ach-name">Man of the Match</div>
+            <div class="ach-desc">Awarded after a breathtaking performance — goals, assists, and sheer brilliance that decided the game single-handedly.</div>
+          </div>
+          <div class="ach-ribbon g">Best Player</div>
+        </div>
+
+        <div class="ach-card blue-card" onclick="launchConfetti()">
+          <div class="ach-icon-box b">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <circle cx="7" cy="20" r="5" stroke="#60a0ff" stroke-width="1.8"/>
+              <circle cx="21" cy="20" r="5" stroke="#60a0ff" stroke-width="1.8"/>
+              <path d="M7 20L12 9h5l4 11" stroke="#60a0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 9l5 11" stroke="#60a0ff" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="14" cy="7" r="3" stroke="#60a0ff" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="ach-body">
+            <div class="ach-eyebrow">Cycling · Tournament</div>
+            <div class="ach-name">Cycle Racing Champion</div>
+            <div class="ach-desc">Crossed the finish line first — speed, stamina and pure grit made Arhaan the undisputed cycle racing tournament winner.</div>
+          </div>
+          <div class="ach-ribbon b">1st Finish</div>
+        </div>
+
+        <div class="ach-card purple-card" onclick="launchConfetti()">
+          <div class="ach-icon-box p">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <rect x="4" y="3" width="20" height="22" rx="4" stroke="#b080ff" stroke-width="1.8"/>
+              <path d="M11 11c0-1.7 1.3-3 3-3s3 1.3 3 3c0 1.5-1.5 2-1.5 4" stroke="#b080ff" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="14" cy="19.5" r="1.5" fill="#b080ff"/>
+            </svg>
+          </div>
+          <div class="ach-body">
+            <div class="ach-eyebrow">Academic · Quiz</div>
+            <div class="ach-name">Quiz Competition Winner</div>
+            <div class="ach-desc">A champion brain to match the champion body — fastest fingers, sharpest answers, and first place secured with total confidence.</div>
+          </div>
+          <div class="ach-ribbon p">1st Place</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- CELEBRATE -->
+  <div class="celebrate-strip">
+    <div class="celebrate-text">Celebrate <span>Arhaan Shaikh</span> · 4 Titles · 1 Legend</div>
+    <button class="celebrate-btn" onclick="launchConfetti()">Fire the Confetti ★</button>
+  </div>
+
+  <!-- QUOTE -->
+  <div class="quote-wrap">
+    <div class="q-mark">"</div>
+    <div class="q-text">Football, cycling, quiz — I don't just compete. I show up, I take over, and I win. That's the Mira Bhayander way.</div>
+    <div class="q-attr">— Arhaan Shaikh · MBPL Champion · 2024–25</div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="f-brand">MBPL <b>·</b> Mira Bhayander</div>
+    <div class="f-copy">Arhaan Shaikh · Champions Edition 2024–25</div>
+    <div class="f-copy">Football · Cycling · Quiz</div>
+  </footer>
+
+</div>
+
+<script>
+const canvas=document.getElementById('confetti'),ctx=canvas.getContext('2d');
+let pieces=[],anim=false;
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+const cols=['#f5c518','#ffffff','#0d7a3e','#ffe066','#60a0ff','#b080ff','#ff8c42','#4dff9a'];
+function launchConfetti(){
+  resize();
+  for(let i=0;i<220;i++){pieces.push({x:Math.random()*canvas.width,y:-20-Math.random()*200,w:7+Math.random()*10,h:4+Math.random()*7,color:cols[Math.floor(Math.random()*cols.length)],rot:Math.random()*Math.PI*2,vx:(Math.random()-.5)*6,vy:2.5+Math.random()*5,vr:(Math.random()-.5)*.22,alpha:1,shape:Math.random()>.5?'rect':'circle'});}
+  if(!anim)tick();
+}
+function tick(){
+  anim=true;ctx.clearRect(0,0,canvas.width,canvas.height);
+  pieces=pieces.filter(p=>p.alpha>.01);
+  pieces.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vy+=.13;
+    if(p.y>canvas.height-50)p.alpha-=.03;
+    ctx.save();ctx.globalAlpha=p.alpha;ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;
+    if(p.shape==='circle'){ctx.beginPath();ctx.arc(0,0,p.w/2,0,Math.PI*2);ctx.fill();}
+    else{ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);}
+    ctx.restore();
+  });
+  if(pieces.length>0)requestAnimationFrame(tick);
+  else{anim=false;ctx.clearRect(0,0,canvas.width,canvas.height);}
+}
+const sw=document.getElementById('stars');
+for(let i=0;i<80;i++){const s=document.createElement('div');s.className='star';const sz=1+Math.random()*2;s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;--d:${2+Math.random()*4}s;--dl:${Math.random()*5}s;opacity:0;`;sw.appendChild(s);}
+setTimeout(launchConfetti,600);
+setTimeout(launchConfetti,2600);
+</script>
